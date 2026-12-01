@@ -36,6 +36,11 @@ export default function ArteriaInvestor({ units: raw, updated, initial }) {
     const prices = free.map((u) => u.presale_price), areas = units.map((u) => u.area_interior)
     return { total: units.length, free: free.length, from: prices.length ? Math.min(...prices) : null, a1: areas.length ? Math.floor(Math.min(...areas)) : null, a2: areas.length ? Math.ceil(Math.max(...areas)) : null }
   }, [units])
+  const bsum = useMemo(() => [...new Set(units.map((u) => u.building))].sort().map((b) => {
+    const us = units.filter((u) => u.building === b), fr = us.filter((u) => u.status === 'free')
+    const ar = us.map((u) => u.area_interior), pr = fr.map((u) => u.presale_price)
+    return { b, n: us.length, free: fr.length, layouts: [...new Set(us.map((u) => u.layout))], a1: Math.floor(Math.min(...ar)), a2: Math.ceil(Math.max(...ar)), from: pr.length ? Math.min(...pr) : null, to: pr.length ? Math.max(...pr) : null, floors: [...new Set(us.map((u) => u.floor_label))].length }
+  }), [units])
   if (!unit || !res) return <main className="ar"><p className="ar-note">Zatiaľ nie sú k dispozícii žiadne jednotky.</p></main>
 
   const { calc } = res, inv = calc.investment, base = calc.metrics.base, pay = calc.financing && !calc.financing.incomplete ? calc.financing : null
@@ -77,6 +82,40 @@ export default function ArteriaInvestor({ units: raw, updated, initial }) {
             {stats.from != null && <li>od <b>{eur(stats.from)}</b></li>}
             <li><b>{stats.a1}–{stats.a2}</b>{NB}m²</li>
             <li>Friends &amp; Family</li>
+          </ul>
+          <nav className="ar-jump ar-noprint" aria-label="Skok na časť stránky">
+            <a href="#ar-how">Ako kalkulačku používať</a><a href="#ar-pick">Vybrať jednotku</a><a href="#ar-about">O projekte</a><a href="#ar-terms">Vysvetlenie pojmov</a>
+          </nav>
+        </div>
+      </section>
+
+      <section className="ar-card ar-how ar-noprint" id="ar-how" aria-label="Ako kalkulačku používať">
+        <h2>Ako kalkulačku používať</h2>
+        <p className="ar-sub">Trvá to minútu. Nič sa neukladá, odkaz na vašu jednotku si môžete poslať alebo vytlačiť.</p>
+        <ol className="ar-steps">
+          <li><b>1</b><div><h3>Vyberte jednotku</h3><p>V zobrazení <em>Budova</em> ťuknite na políčko. Každé políčko je jedna jednotka a čím je širšie, tým je byt väčší. Prepnite na <em>Zoznam</em> a môžete filtrovať podľa typu alebo ceny. Rezervované a predané jednotky vybrať nejde.</p></div></li>
+          <li><b>2</b><div><h3>Pozrite si výsledok</h3><p>Veľké číslo v tmavom paneli hovorí, koľko vám mesačne zostane po zaplatení hypotéky. Ak je číslo červené so znamienkom mínus, z prenájmu sa splátka nepokryje a rozdiel doplácate z vlastných peňazí.</p></div></li>
+          <li><b>3</b><div><h3>Upravte predpoklady</h3><p>Zmeňte podiel vlastných zdrojov, úrok, splatnosť, obsadenosť alebo cenu za noc a všetko sa hneď prepočíta. Čo nechajte prázdne, to doplní náš odhad podľa bytov, ktoré v Bratislave spravujeme.</p></div></li>
+          <li><b>4</b><div><h3>Porovnajte a uložte</h3><p>Tabuľka porovnáva tri scenáre (opatrnejší, základný, optimistickejší), graf ukazuje rozdiel medzi mesiacmi. Odkaz na jednotku skopírujete tlačidlom, ostatné jednotky si porovnáte tým, že si vyberiete ďalšiu.</p></div></li>
+        </ol>
+      </section>
+
+      <section className="ar-card ar-about ar-noprint" id="ar-about" aria-label="O projekte">
+        <div className="ar-eyebrow">O projekte</div>
+        <h2>ARTERIA Living na Cintorínskej</h2>
+        <div className="ar-about-grid">
+          <div className="ar-about-text">
+            <p>ARTERIA Living je nový rezidenčný projekt v centre Bratislavy, na Cintorínskej ulici, len pár krokov od Kamenného námestia a hotela Kyjev. Je súčasťou postupnej obnovy tejto časti historického centra a developer pri rekonštrukcii dbá na zachovanie pôvodného charakteru zástavby.</p>
+            <p>Prvá etapa pozostáva z troch budov, ktoré v kalkulačke nájdete pod označením {bsum.map((x) => x.b).join(', ')}. Ide o apartmány a byty od {stats.a1} do {stats.a2}{NB}m² v dvoch prevedeniach: so zariadením alebo v štandarde. Pri zariadených jednotkách je vybavenie už v cene.</p>
+            <p>Jednotky teraz ponúka developer v predpredaji <b>Friends &amp; Family</b>, teda za zvýhodnené ceny ešte pred spustením oficiálneho predaja. Verejnosti sa ponuka otvára v roku 2027. Ceny sú s DPH a developer si vyhradzuje právo ich zmeniť. O predaji a podmienkach kúpy rozhoduje developer, táto stránka slúži len na odhad, ako by sa jednotka správala ako investícia.</p>
+            <p>Kalkulačka počíta s tým, že byt prenajímate krátkodobo (Airbnb, Booking a podobné portály) a o prevádzku sa stará LIVE-IN: ubytovanie hostí, upratovanie, ceny, komunikácia a mesačné vyúčtovanie. Za správu platíte {P.management_pct}{NB}% z príjmu, čo je zvýhodnená sadzba pre investorov tohto projektu (bežná sadzba je 17{NB}%).</p>
+          </div>
+          <ul className="ar-bcards">
+            {bsum.map((x) => (
+              <li key={x.b} style={{ '--acc': ACCENT[x.b] || '#ccc' }}>
+                <i aria-hidden="true" /><div><b>Budova {x.b}</b><span>{x.n} jednotiek, {x.free} voľných</span><span>{x.layouts.join(', ')} · {x.a1}–{x.a2}{NB}m² · {x.floors} podlaží</span>{x.from != null && <span>{x.from === x.to ? eur(x.from) : `${eur(x.from)} až ${eur(x.to)}`}</span>}</div>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
@@ -168,6 +207,13 @@ export default function ArteriaInvestor({ units: raw, updated, initial }) {
         </div>
 
         {flow && (
+          <div className="ar-plain">
+            <b>Čo to znamená v praxi</b>
+            <p>Pri jednotke {unit.code} by byt v základnom scenári priniesol z prenájmu zhruba {eur(flow.income)} mesačne. Z toho odíde {eur(flow.seg.filter((s) => s.k === 'ops').reduce((t, s) => t + s.v, 0))} na správu, DPH, upratovanie a prevádzku a {eur(flow.seg.filter((s) => s.k === 'own').reduce((t, s) => t + s.v, 0))} na náklady majiteľa (energie, fond opráv, poistenie, daň, všetko ako odhad).{pay ? ` Splátka hypotéky je ${eur(pay.payment)}.` : ''} {flow.left >= 0 ? `Vám tak mesačne zostane približne ${eur(flow.left)}` : `Na splátku vám mesačne chýba približne ${eur(-flow.left)}, ktoré by ste doplácali z vlastných peňazí`}{base && base.cash_on_cash_pct != null ? `, čo je ${pct(base.cash_on_cash_pct)} ročne z ${eur(base.equity)}, ktoré do bytu vložíte vlastných.` : '.'} V skutočnosti sa mesiace líšia, v lete a v decembri býva viac, v januári a februári menej (graf nižšie).</p>
+          </div>
+        )}
+
+        {flow && (
           <div className="ar-flow">
             <h3>Kam ide mesačný príjem {eur(flow.income)}</h3>
             <div className="ar-bar" role="img" aria-label={flow.seg.map((s) => `${s.l} ${eur(s.v)}`).join(', ')}>{flow.seg.map((s) => <i key={s.k} className={s.k} style={{ width: `${s.w}%` }} title={`${s.l}: ${eur(s.v)}`} />)}</div>
@@ -208,12 +254,30 @@ export default function ArteriaInvestor({ units: raw, updated, initial }) {
       <section className="ar-card ar-fine">
         <h3>Ako sme to počítali</h3>
         <ul>
-          <li>Krátkodobý prenájom (Airbnb a podobné portály) so správou LIVE-IN: správa 17 %, DPH 5 %, softvér 50 € mesačne, upratovanie na pobyt, 30-dňový mesiac.</li>
+          <li>Krátkodobý prenájom (Airbnb a podobné portály) so správou LIVE-IN: správa {P.management_pct} % (zvýhodnená sadzba pre investorov tohto projektu), DPH 5 %, softvér 50 € mesačne, upratovanie na pobyt, 30-dňový mesiac.</li>
           <li>Cena za noc vychádza z mediánu našich bytov v Bratislave podľa počtu izieb a polohy v historickom centre. Tri scenáre sa líšia obsadenosťou ({sc.map((k) => `${calc.str[k].label.toLowerCase()} ${Math.round(calc.str[k].occupancy)} %`).join(', ')}).</li>
           <li>Náklady kúpy (1 % právne a administratívne, 1 % rezerva), energie, fond opráv, poistenie a daň sú odhad. {unit.furnished ? '' : 'Zariadenie je doplnené odhadom 450 €/m² interiéru. '}Skutočné hodnoty potvrdí developer, banka a správca budovy.</li>
           <li>Výsledok je pred daňou z príjmu a bez prípadného vrátenia DPH. Úrok 4 % p. a. je predpoklad, nie ponuka banky.</li>
         </ul>
         <p className="ar-disc">Ide o orientačný odhad podľa historických výsledkov portfólia LIVE-IN, nie o záruku výnosu ani záväznú ponuku. {P.prices_note} Stav jednotiek k {updated ? new Date(updated).toLocaleDateString('sk-SK') : 'dnešku'}.</p>
+      </section>
+      <section className="ar-card ar-terms ar-noprint" id="ar-terms" aria-label="Vysvetlenie pojmov">
+        <h2>Čo jednotlivé čísla znamenajú</h2>
+        <p className="ar-sub">Rozkliknite pojem. Vysvetľujeme ho jednoducho a s ohľadom na to, ako to funguje v praxi.</p>
+        <div className="ar-faq">
+          {[
+            ['Celková investícia', 'Cena jednotky z cenníka, k nej náklady kúpy (odhad 1 % na právne služby a 1 % rezerva) a pri byte v štandarde bez zariadenia aj odhad nákladov na zariadenie. Je to suma, ktorú v súčte potrebujete mať, aby bol byt pripravený na prenájom.'],
+            ['Vlastné zdroje a hypotéka', 'Vlastné zdroje sú peniaze, ktoré dáte z vlastného. Zvyšok požičia banka. Predvolene počítame 20 % vlastných zdrojov a 80 % hypotéky, v poli „Vlastné zdroje“ si to môžete zmeniť. Podmienky úveru určuje banka a posúdi vás individuálne.'],
+            ['Splátka hypotéky', 'Mesačná splátka úveru pri zadanom úroku a splatnosti. Predvolene 4 % ročne na 30 rokov. Ide o predpoklad na výpočet, nie o ponuku banky. Splátka sa skladá z úroku (cena úveru) a istiny (splácate vlastne svoj dlh, a tým rastie váš podiel v byte).'],
+            ['Príjem z prenájmu', 'Obsadené noci v mesiaci krát cena za noc. Obsadenosť je podiel nocí, keď je byt obsadený, a cena za noc je priemer za obsadené noci. Oba údaje si môžete prepísať.'],
+            ['Čistý výsledok ročne', 'Čo zostane z ročného príjmu po odpočítaní správy, DPH, upratovania, softvéru a nákladov majiteľa (energie, fond opráv, poistenie, daň, všetko ako odhad). Je to ešte pred splátkou hypotéky a pred daňou z príjmu.'],
+            ['Po splátke mesačne', 'Čistý výsledok za mesiac mínus splátka hypotéky. Kladné číslo znamená, že sa byt „splácia sám“ a ešte zostane. Záporné znamená, že mesačne doplácate. Je to priemer za rok, skutočné mesiace sa líšia (graf).'],
+            ['Ročný výnos z celej investície', 'Čistý výsledok za rok vydelený celkovou investíciou. Ukazuje, ako by byt vynášal, keby ste ho kupovali bez hypotéky.'],
+            ['Ročný výnos z vlastných zdrojov', 'Čo vám za rok zostane po splátkach hypotéky vydelené vašimi vlastnými zdrojmi. Pozor: splátka zahŕňa aj istinu, ktorou splácate svoj úver, takže tento údaj je konzervatívnejší ako skutočný prínos pre váš majetok.'],
+            ['Tri scenáre', 'Opatrnejší, základný a optimistickejší scenár sa líšia obsadenosťou a cenou za noc. Základný vychádza zo skúseností LIVE-IN s podobnými bytmi v centre Bratislavy. Žiadny z nich nie je záruka, trh a sezóna sa menia.'],
+            ['Čo kalkulačka nerieši', 'Daň z príjmu, prípadné vrátenie DPH, zmeny cien energií, väčšie opravy, prázdne obdobie pred odovzdaním bytu a spustením prenájmu, ani to, ako sa vyvíja cena nehnuteľností. Výnos počíta od prvého dňa prenájmu.'],
+          ].map(([q, t]) => <details key={q}><summary>{q}</summary><p>{t}</p></details>)}
+        </div>
       </section>
       <footer className="ar-foot"><img src="/assets/logo-transparent.png" alt="LIVE-IN International" width="96" height="42" /><span>Správa krátkodobých prenájmov · <a href="https://live-in.international">live-in.international</a></span></footer>
     </main>
