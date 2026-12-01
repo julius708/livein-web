@@ -37,5 +37,7 @@ test('rovnaký výpočet ako v appke: C2.1.1 pri 80 % úvere, 4 % a 30 rokoch', 
   const u = { project: 'arteria', code: 'C2.1.1', rooms: 1, area_interior: 15.8, presale_price: 175000, furnished: true }
   assert.equal(unitCalc(u).calc.financing.payment, 668.38)
   const s = unitSummary(u)
-  assert.ok(s.ok && s.yield_pct > 5 && s.yield_pct < 6)
+  assert.ok(s.ok && s.yield_pct > 7 && s.yield_pct < 8)   // 79 € za noc, 75 % obsadenosť
+  const c = unitCalc(u).calc.str
+  assert.deepEqual([c.base.adr, c.base.occupancy], [79, 75])
 })
