@@ -1,6 +1,7 @@
 'use client'
 import { useMemo, useState, useEffect } from 'react'
-import { unitCalc, DEFAULT_ASSUMPTIONS, PROJECTS } from '@/lib/arteria'
+import { unitCalc, defaultRental, DEFAULT_ASSUMPTIONS, PROJECTS } from '@/lib/arteria'
+import { ArteriaArt, ArteriaNav } from '@/components/ArteriaFx'
 
 const P = PROJECTS.arteria
 const nf0 = new Intl.NumberFormat('sk-SK', { maximumFractionDigits: 0 })
@@ -16,6 +17,22 @@ const SC = ['conservative', 'base', 'optimistic']
 const ACCENT = { C2: '#b7a4b3', C4: '#dccb97', C8: '#aebdc4' }
 const num = (v) => (v === '' || v == null ? null : Number(String(v).replace(',', '.')))
 const short = (u) => u.code.slice(u.building.length + 1)
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
+const Deco = ({ c }) => (
+  <svg className="ar-deco" viewBox="0 0 240 240" aria-hidden="true"><g fill="none" stroke={c} strokeLinecap="round"><path d="M-20 200 L150 30" strokeWidth="16" opacity=".55" /><path d="M30 230 L200 60" strokeWidth="8" opacity=".6" /><path d="M80 250 L250 80" strokeWidth="26" opacity=".35" /><circle cx="176" cy="64" r="52" strokeWidth="2" opacity=".7" /><circle cx="176" cy="64" r="22" strokeWidth="2" opacity=".55" /></g></svg>
+)
+/** Číselný vstup so sklenenou páčkou: hodnotu možno napísať aj posúvať. Prázdne pole = východzia hodnota. */
+function Dial({ label, value, onChange, min, max, step, unit, hint, auto, def, fmt = (x) => x }) {
+  const shown = value === '' || value == null ? String(def) : String(value)
+  const n = num(shown), v = clamp(Number.isFinite(n) ? n : min, min, max)
+  return (
+    <div className="ar-dial">
+      <div className="ar-dial-top"><span className="ar-dial-l">{label}</span><span className="ar-dial-v"><input inputMode="decimal" aria-label={label} value={shown} onChange={(e) => onChange(e.target.value)} /><em>{unit}</em></span></div>
+      <input type="range" aria-label={`${label}, posuvník`} min={min} max={max} step={step} value={v} style={{ '--pct': `${((v - min) / (max - min)) * 100}%` }} onChange={(e) => onChange(String(e.target.value))} />
+      <div className="ar-dial-foot"><small>{hint}</small>{auto && value !== '' && value != null ? <button type="button" onClick={() => onChange('')}>↺ východzie {fmt(def)}</button> : null}</div>
+    </div>
+  )
+}
 
 /** Investičná kalkulačka ARTERIA Living (Cintorínska, Bratislava) pre investorov: budova s jednotkami, hypotéka a odhad výnosu z krátkodobého prenájmu. */
 export default function ArteriaInvestor({ units: raw, updated, initial }) {
@@ -24,7 +41,7 @@ export default function ArteriaInvestor({ units: raw, updated, initial }) {
   const unit = units.find((u) => u.code === sel)
   const [bld, setBld] = useState(unit ? unit.building : 'C2'), [view, setView] = useState('budova')
   const [kind, setKind] = useState('all'), [maxP, setMaxP] = useState(''), [showSold, setShowSold] = useState(false)
-  const [equityPct, setEquityPct] = useState(20), [rate, setRate] = useState(DEFAULT_ASSUMPTIONS.rate_pct), [years, setYears] = useState(DEFAULT_ASSUMPTIONS.years)
+  const [equityPct, setEquityPct] = useState('20'), [rate, setRate] = useState(String(DEFAULT_ASSUMPTIONS.rate_pct)), [years, setYears] = useState(String(DEFAULT_ASSUMPTIONS.years))
   const [occ, setOcc] = useState(''), [adr, setAdr] = useState(''), [copied, setCopied] = useState(false)
   const buildings = [...new Set(units.map((u) => u.building))]
   const match = (u) => (kind === 'all' || u.kind === kind) && (!num(maxP) || u.presale_price <= num(maxP))
@@ -43,6 +60,7 @@ export default function ArteriaInvestor({ units: raw, updated, initial }) {
   }), [units])
   if (!unit || !res) return <main className="ar"><p className="ar-note">Zatiaľ nie sú k dispozícii žiadne jednotky.</p></main>
 
+  const dflt = defaultRental(unit)
   const { calc } = res, inv = calc.investment, base = calc.metrics.base, pay = calc.financing && !calc.financing.incomplete ? calc.financing : null
   const sc = SC.filter((k) => calc.str[k] && !calc.str[k].none), bm = calc.str.base && !calc.str.base.none ? calc.str.base.month : null
   const choose = (u) => { if (u.status === 'sold') return; setSel(u.code); setBld(u.building); document.getElementById('ar-calc')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }) }
@@ -66,6 +84,7 @@ export default function ArteriaInvestor({ units: raw, updated, initial }) {
 
   return (
     <main className="ar">
+      <ArteriaArt />
       <header className="ar-top"><img src="/assets/logo-transparent.png" alt="LIVE-IN International" width="120" height="52" /><span>Investičná kalkulačka</span></header>
 
       <section className="ar-hero">
@@ -89,18 +108,22 @@ export default function ArteriaInvestor({ units: raw, updated, initial }) {
         </div>
       </section>
 
+      <ArteriaNav />
+
       <section className="ar-card ar-how ar-noprint" id="ar-how" aria-label="Ako kalkulačku používať">
+        <Deco c="#b7a4b3" />
         <h2>Ako kalkulačku používať</h2>
         <p className="ar-sub">Trvá to minútu. Nič sa neukladá, odkaz na vašu jednotku si môžete poslať alebo vytlačiť.</p>
         <ol className="ar-steps">
           <li><b>1</b><div><h3>Vyberte jednotku</h3><p>V zobrazení <em>Budova</em> ťuknite na políčko. Každé políčko je jedna jednotka a čím je širšie, tým je byt väčší. Prepnite na <em>Zoznam</em> a môžete filtrovať podľa typu alebo ceny. Rezervované a predané jednotky vybrať nejde.</p></div></li>
           <li><b>2</b><div><h3>Pozrite si výsledok</h3><p>Veľké číslo v tmavom paneli hovorí, koľko vám mesačne zostane po zaplatení hypotéky. Ak je číslo červené so znamienkom mínus, z prenájmu sa splátka nepokryje a rozdiel doplácate z vlastných peňazí.</p></div></li>
-          <li><b>3</b><div><h3>Upravte predpoklady</h3><p>Zmeňte podiel vlastných zdrojov, úrok, splatnosť, obsadenosť alebo cenu za noc a všetko sa hneď prepočíta. Čo nechajte prázdne, to doplní náš odhad podľa bytov, ktoré v Bratislave spravujeme.</p></div></li>
+          <li><b>3</b><div><h3>Upravte predpoklady</h3><p>Kalkulačka sa otvorí s východzími hodnotami: cena za noc okolo 79 € pri menších a okolo 91 € pri väčších bytoch, obsadenosť okolo 75 %. Podiel vlastných zdrojov, úrok, splatnosť, obsadenosť a cenu za noc môžete napísať, alebo ich posúvať páčkou. Všetko sa hneď prepočíta a tlačidlo „východzie“ vráti pôvodnú hodnotu.</p></div></li>
           <li><b>4</b><div><h3>Porovnajte a uložte</h3><p>Tabuľka porovnáva tri scenáre (opatrnejší, základný, optimistickejší), graf ukazuje rozdiel medzi mesiacmi. Odkaz na jednotku skopírujete tlačidlom, ostatné jednotky si porovnáte tým, že si vyberiete ďalšiu.</p></div></li>
         </ol>
       </section>
 
       <section className="ar-card ar-about ar-noprint" id="ar-about" aria-label="O projekte">
+        <Deco c="#aebdc4" />
         <div className="ar-eyebrow">O projekte</div>
         <h2>ARTERIA Living na Cintorínskej</h2>
         <div className="ar-about-grid">
@@ -189,12 +212,12 @@ export default function ArteriaInvestor({ units: raw, updated, initial }) {
         </div>
         <div className="ar-actions ar-noprint"><button type="button" onClick={copy}>{copied ? 'Odkaz skopírovaný' : 'Skopírovať odkaz na jednotku'}</button><button type="button" className="dark" onClick={() => window.print()}>Tlačiť / uložiť PDF</button></div>
 
-        <div className="ar-inputs ar-noprint">
-          <label>Vlastné zdroje (%)<input inputMode="decimal" value={equityPct} onChange={(e) => setEquityPct(e.target.value)} /><small>zvyšok je hypotéka</small></label>
-          <label>Úrok hypotéky (% p. a.)<input inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
-          <label>Splatnosť (roky)<input inputMode="decimal" value={years} onChange={(e) => setYears(e.target.value)} /></label>
-          <label>Obsadenosť (%)<input inputMode="decimal" value={occ} onChange={(e) => setOcc(e.target.value)} placeholder={bm ? String(Math.round(calc.str.base.occupancy)) : ''} /><small>prázdne = odhad 72 %</small></label>
-          <label>Cena za noc (€)<input inputMode="decimal" value={adr} onChange={(e) => setAdr(e.target.value)} placeholder={bm ? String(Math.round(calc.str.base.adr)) : ''} /><small>prázdne = odhad LIVE-IN</small></label>
+        <div className="ar-inputs ar-dials ar-noprint">
+          <Dial label="Vlastné zdroje" unit="%" min={10} max={100} step={1} value={equityPct} onChange={setEquityPct} def={20} hint="zvyšok je hypotéka" />
+          <Dial label="Úrok hypotéky" unit="% p. a." min={0.5} max={9} step={0.1} value={rate} onChange={setRate} def={4} hint="predpoklad, nie ponuka banky" />
+          <Dial label="Splatnosť" unit="rokov" min={5} max={40} step={1} value={years} onChange={setYears} def={30} hint="dĺžka hypotéky" />
+          <Dial label="Obsadenosť" unit="%" min={30} max={100} step={1} value={occ} onChange={setOcc} def={dflt.occupancy} auto fmt={(x) => `${x} %`} hint={`východzie ${dflt.occupancy} %, podiel obsadených nocí`} />
+          <Dial label="Cena za noc" unit="€" min={40} max={200} step={1} value={adr} onChange={setAdr} def={dflt.adr} auto fmt={(x) => `${x} €`} hint={`východzie ${dflt.adr} € podľa veľkosti bytu`} />
         </div>
 
         <div className="ar-kpis">
@@ -255,13 +278,14 @@ export default function ArteriaInvestor({ units: raw, updated, initial }) {
         <h3>Ako sme to počítali</h3>
         <ul>
           <li>Krátkodobý prenájom (Airbnb a podobné portály) so správou LIVE-IN: správa {P.management_pct} % (zvýhodnená sadzba pre investorov tohto projektu), DPH 5 %, softvér 50 € mesačne, upratovanie na pobyt, 30-dňový mesiac.</li>
-          <li>Cena za noc vychádza z mediánu našich bytov v Bratislave podľa počtu izieb a polohy v historickom centre. Tri scenáre sa líšia obsadenosťou ({sc.map((k) => `${calc.str[k].label.toLowerCase()} ${Math.round(calc.str[k].occupancy)} %`).join(', ')}).</li>
+          <li>Východzia cena za noc je okolo 79 € pri menších a okolo 91 € pri väčších bytoch a obsadenosť okolo 75 % (predpoklad LIVE-IN podľa skúseností s bytmi v centre Bratislavy, nie záruka). Tri scenáre sa líšia obsadenosťou a cenou ({sc.map((k) => `${calc.str[k].label.toLowerCase()} ${Math.round(calc.str[k].occupancy)} %`).join(', ')}).</li>
           <li>Náklady kúpy (1 % právne a administratívne, 1 % rezerva), energie, fond opráv, poistenie a daň sú odhad. {unit.furnished ? '' : 'Zariadenie je doplnené odhadom 450 €/m² interiéru. '}Skutočné hodnoty potvrdí developer, banka a správca budovy.</li>
           <li>Výsledok je pred daňou z príjmu a bez prípadného vrátenia DPH. Úrok 4 % p. a. je predpoklad, nie ponuka banky.</li>
         </ul>
         <p className="ar-disc">Ide o orientačný odhad podľa historických výsledkov portfólia LIVE-IN, nie o záruku výnosu ani záväznú ponuku. {P.prices_note} Stav jednotiek k {updated ? new Date(updated).toLocaleDateString('sk-SK') : 'dnešku'}.</p>
       </section>
       <section className="ar-card ar-terms ar-noprint" id="ar-terms" aria-label="Vysvetlenie pojmov">
+        <Deco c="#dccb97" />
         <h2>Čo jednotlivé čísla znamenajú</h2>
         <p className="ar-sub">Rozkliknite pojem. Vysvetľujeme ho jednoducho a s ohľadom na to, ako to funguje v praxi.</p>
         <div className="ar-faq">

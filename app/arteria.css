@@ -162,3 +162,45 @@ body:has(.ar)::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-ev
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.ar-card{background:#ffffffee}.ar-hero-copy{background:#0c2418ee}}
 @media (prefers-reduced-motion:reduce){body:has(.ar)::before{animation:none}html:has(.ar){scroll-behavior:auto}}
 @media print{body:has(.ar)::before{display:none}.ar-card{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}.ar-hero-copy{margin:0;border-radius:0;background:#0c2418;backdrop-filter:none;-webkit-backdrop-filter:none}.ar-plain{border:1px solid #ccc}}
+
+
+/* ===== priehľadnosť, abstraktné pozadie, páčky, navigácia ===== */
+.ar{--glass:linear-gradient(135deg,#ffffff80,#ffffff33 46%,#ffffff5c)}
+.ar-card{-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);border-color:#ffffff99}
+.ar-card::before{background:radial-gradient(130% 70% at 0% 0%,#ffffff80,#ffffff00 58%),linear-gradient(115deg,#ffffff40,#ffffff00 30%)}
+.ar-steps li,.ar-bcards li,.ar-faq details{background:linear-gradient(135deg,#ffffff6e,#ffffff2e)}
+.ar-kpi,.ar-tabs,.ar-inputs{background:linear-gradient(135deg,#ffffff70,#ffffff2e)}
+.ar-cell{background:linear-gradient(180deg,#ffffffd1,#ffffff8f)}
+.ar-plain{background:linear-gradient(135deg,#fff3e48f,#fff3e44d)}
+.ar-art{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;--sy:0}
+.ar-art svg{position:absolute;left:0;top:0;width:100%;height:max(100%,720px)}
+.ar-art-1{transform:translate3d(0,calc(var(--sy) * -.06px),0)}.ar-art-2{transform-box:fill-box;transform-origin:center;animation:ar-float 22s ease-in-out infinite alternate}.ar-art-3{transform:translate3d(0,calc(var(--sy) * -.12px),0)}
+@keyframes ar-float{from{translate:0 -10px}to{translate:0 18px}}
+.ar-deco{position:absolute;right:-20px;top:-26px;width:230px;height:230px;z-index:-1;pointer-events:none}
+.ar-how,.ar-about,.ar-terms{overflow:hidden}
+/* páčky */
+.ar-dials{grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;padding:14px}
+.ar-dial{display:flex;flex-direction:column;gap:2px;padding:14px 16px 12px;border-radius:22px;background:linear-gradient(135deg,#ffffff8c,#ffffff40);border:1px solid #ffffffb3;box-shadow:inset 0 1px 0 #fff,0 12px 24px -20px #173e2c99}
+.ar-dial-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ar-dial-l{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.ar-dial-v{display:inline-flex;align-items:baseline;gap:4px}.ar-dial-v em{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
+.ar .ar-dial-v input{min-width:0;width:68px;padding:2px 6px;text-align:right;font-size:22px;font-weight:800;border:0;border-bottom:2px solid #173e2c26;border-radius:6px;background:transparent;font-variant-numeric:tabular-nums}
+.ar .ar-dial-v input:focus{outline:none;border-bottom-color:var(--o);background:#ffffff80}
+.ar-dial input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:2px 0 0;background:transparent;cursor:pointer;padding:0;border:0;min-width:0}
+.ar-dial input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;background:linear-gradient(90deg,#2fa56a var(--pct),#173e2c1f var(--pct));box-shadow:inset 0 1px 2px #173e2c33}
+.ar-dial input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#ffffffe6 42%,#dbe8e0);border:1px solid #fff;box-shadow:0 8px 16px -6px #173e2cb3,inset 0 -3px 5px #173e2c2e,0 0 0 5px #ffffff55;transition:transform .15s var(--ease)}
+.ar-dial input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+.ar-dial input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#173e2c1f}.ar-dial input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:#2fa56a}
+.ar-dial input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,#dbe8e0);border:1px solid #fff;box-shadow:0 8px 16px -6px #173e2cb3,0 0 0 5px #ffffff55}
+.ar-dial input[type=range]:focus-visible{outline:2px solid #7A4FB0;outline-offset:4px;border-radius:8px}
+.ar-dial-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:20px}.ar-dial-foot small{font-size:11.5px;line-height:1.35}
+.ar-dial-foot button{border:0;background:#ffffff99;color:var(--ot);font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
+/* navigácia */
+.ar-nav{position:sticky;top:10px;z-index:30;display:flex;gap:4px;width:fit-content;max-width:calc(100% - 8px);margin:12px auto 0;padding:5px;border-radius:999px;background:linear-gradient(135deg,#ffffff8c,#ffffff4d);border:1px solid #ffffffc7;box-shadow:inset 0 1px 0 #fff,0 18px 40px -22px #173e2ccc;-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);overflow-x:auto;opacity:0;transform:translateY(-14px);pointer-events:none;transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.ar-nav.on{opacity:1;transform:none;pointer-events:auto}
+.ar-nav a{flex:0 0 auto;font-size:13px;font-weight:800;color:var(--g);text-decoration:none;padding:7px 14px;border-radius:999px;transition:background .2s,color .2s}.ar-nav a:hover{background:#ffffffb3}.ar-nav a.cur{background:var(--g);color:#fff;box-shadow:0 8px 16px -8px #173e2c}
+/* odhalenie pri skrolovaní */
+.ar.rv-on .ar-card{opacity:0;transform:translateY(26px);animation:none;transition:opacity .8s var(--ease),transform .8s var(--ease)}.ar.rv-on .ar-card.in{opacity:1;transform:none}
+@media (max-width:640px){.ar-dials{padding:10px}.ar-deco{width:170px;height:170px;right:-30px;top:-34px}.ar-nav{top:6px}.ar-nav a{padding:7px 11px;font-size:12.5px}}
+@media (prefers-reduced-motion:reduce){.ar-art-2{animation:none}.ar.rv-on .ar-card{opacity:1;transform:none;transition:none}.ar-nav{transition:none}}
+@media print{.ar-art,.ar-nav,.ar-deco{display:none!important}.ar.rv-on .ar-card{opacity:1;transform:none}}
