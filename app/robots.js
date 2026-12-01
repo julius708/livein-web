@@ -1,3 +1,3 @@
 export default function robots() {
-  return { rules: { userAgent: '*', allow: '/' }, sitemap: 'https://live-in.international/sitemap.xml', host: 'https://live-in.international' }
+  return { rules: { userAgent: '*', allow: '/', disallow: ['/arteria/'] }, sitemap: 'https://live-in.international/sitemap.xml', host: 'https://live-in.international' }
 }
