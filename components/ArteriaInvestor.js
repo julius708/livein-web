@@ -1,7 +1,6 @@
 'use client'
 import { useMemo, useState, useEffect } from 'react'
 import { unitCalc, DEFAULT_ASSUMPTIONS, PROJECTS } from '@/lib/arteria'
-import ArteriaSkyline from '@/components/ArteriaSkyline'
 
 const P = PROJECTS.arteria
 const nf0 = new Intl.NumberFormat('sk-SK', { maximumFractionDigits: 0 })
@@ -65,10 +64,14 @@ export default function ArteriaInvestor({ units: raw, updated, initial }) {
       <header className="ar-top"><img src="/assets/logo-transparent.png" alt="LIVE-IN International" width="120" height="52" /><span>Investičná kalkulačka</span></header>
 
       <section className="ar-hero">
+        <figure className="ar-hero-fig">
+          <img src="/arteria/render.webp" alt="Vizualizácia projektu ARTERIA Living na Cintorínskej ulici v Bratislave" width="1900" height="931" fetchPriority="high" />
+          <figcaption>Vizualizácia projektu (zdroj: ARTERIA Living). Ilustračné, konečný vzhľad sa môže líšiť.</figcaption>
+        </figure>
         <div className="ar-hero-copy">
           <div className="ar-eyebrow">ARTERIA Living · Cintorínska, Bratislava</div>
           <h1>Bývanie na Cintorínskej.<br /><em>Koľko môže vynášať?</em></h1>
-          <p>Prvá etapa rezidenčného projektu v historickom centre, pár krokov od Kamenného námestia a hotela Kyjev. Vyberte si jednotku priamo v budove a prepočítajte si výnos z krátkodobého prenájmu aj s hypotékou.</p>
+          <p>Prvá etapa v historickom centre, pár krokov od Kamenného námestia a hotela Kyjev. Vyberte si jednotku v budove a prepočítajte si výnos z krátkodobého prenájmu aj s hypotékou.</p>
           <ul className="ar-chips">
             <li><b>{stats.free}</b> voľných z {stats.total}</li>
             {stats.from != null && <li>od <b>{eur(stats.from)}</b></li>}
@@ -76,7 +79,6 @@ export default function ArteriaInvestor({ units: raw, updated, initial }) {
             <li>Friends &amp; Family</li>
           </ul>
         </div>
-        <ArteriaSkyline />
       </section>
 
       <section className="ar-card ar-noprint" aria-label="Výber jednotky" id="ar-pick">

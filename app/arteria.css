@@ -6,8 +6,8 @@ body:has(.ar){background:radial-gradient(1100px 520px at 90% -10%,#f46d1626,tran
 .ar-top{display:flex;align-items:center;justify-content:space-between;padding:16px 0}.ar-top img{height:42px;width:auto;object-fit:contain}.ar-top span{font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ot)}
 
 /* úvod */
-.ar-hero{position:relative;overflow:hidden;border-radius:34px;background:linear-gradient(180deg,#0c2418,#173E2C 55%,#1d5238);color:#fff;display:block;box-shadow:0 40px 90px -50px #0c2418;animation:ar-rise .8s var(--ease) both}
-.ar-hero-copy{padding:46px 46px 14px;position:relative;z-index:1}
+.ar-hero{position:relative;overflow:hidden;border-radius:34px;background:linear-gradient(180deg,#0c2418,#173E2C);color:#fff;display:block;box-shadow:0 40px 90px -50px #0c2418;animation:ar-rise .8s var(--ease) both}
+
 .ar-eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ot)}.ar-eyebrow.light{color:#ffc9a3}
 .ar-hero .ar-eyebrow{color:#ffc9a3}
 .ar-hero h1{max-width:860px;font-size:clamp(34px,5.4vw,64px);line-height:1.02;letter-spacing:-.04em;margin:14px 0 16px;font-weight:800}.ar-hero h1 em{font-style:normal;color:#ffb27a}
@@ -100,3 +100,9 @@ body:has(.ar){background:radial-gradient(1100px 520px at 90% -10%,#f46d1626,tran
 }
 @media (prefers-reduced-motion:reduce){.ar-hero,.ar-card,.ar-win.tw{animation:none}.ar-cell,.ar-btabs button,.ar-bar i,.ar-m i{transition:none}}
 @media print{.ar-noprint{display:none!important}body:has(.ar){background:#fff}.ar{max-width:none;padding:0}.ar-card,.ar-hero{box-shadow:none;animation:none}.ar-hero{border:1px solid #ccc;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ar-kpi{background:#fff}.ar-sel-hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}.ar-sel>*:not(.ar-sel-hero){margin-left:16px;margin-right:16px}}
+
+.ar-hero-fig{position:relative;margin:0;aspect-ratio:1900/931;background:#13261c}.ar-hero-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ar-hero-fig::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(0deg,#0c2418,#0c241800)}
+.ar-hero-fig figcaption{position:absolute;left:18px;bottom:10px;z-index:1;font-size:11.5px;color:#ffffffb0}
+.ar-hero-copy{padding:26px 52px 44px}
+@media(max-width:760px){.ar-hero-fig{aspect-ratio:4/3}.ar-hero-fig img{object-position:46% 50%}.ar-hero-copy{padding:22px 22px 28px}.ar-hero-fig figcaption{font-size:10.5px;left:14px;right:14px}}
