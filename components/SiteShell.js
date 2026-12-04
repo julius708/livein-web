@@ -35,7 +35,7 @@ export default function SiteShell({ lang, route, kind, children }) {
       <div dangerouslySetInnerHTML={{ __html: c.modal }} />
       <div dangerouslySetInnerHTML={{ __html: c.viewer.split(OLD_ASSETS).join(ASSETS) }} />
       <Script src={`/motion/${lang}.js`} strategy="afterInteractive" />
-      <Script src={`/lead/lead-form.${lang}.js`} strategy="afterInteractive" />
+      <Script src={`/lead/lead-form-v2.${lang}.js`} strategy="afterInteractive" />
       <Script src="https://livin-asistent-dun.vercel.app/widget.js" strategy="lazyOnload" />
       <Script src="/livein-analytics.js" strategy="lazyOnload" />
       <Script src="/liquid.js" strategy="lazyOnload" />
